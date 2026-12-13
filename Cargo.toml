@@ -1,0 +1,21 @@
+[package]
+name = "resonate-server-tidbfs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[profile.dev]
+debug = 0
+
+[dependencies]
+async-trait = "0.1"
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+resonate-base = { path = "../resonate/impl/server/core/crates/resonate-base" }
+resonate-core = { path = "../resonate/impl/server/core/crates/resonate-core" }
+resonate-plugin = { path = "../resonate/impl/server/core/crates/resonate-plugin" }
+resonate-gateway-http = { path = "../resonate/impl/server/core/crates/resonate-gateway-http" }
+resonate-gateway-web = { path = "../resonate/impl/server/core/crates/resonate-gateway-web" }
+resonate-transport-http-poll = { path = "../resonate/impl/server/core/crates/resonate-transport-http-poll" }
+resonate-server-blob = { path = "../resonate/impl/server/core/crates/resonate-server-blob" }

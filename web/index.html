@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Resonate on TiDB Filesystem</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/ui.js"></script>
+  </head>
+  <body>
+    <aside>
+      <header>
+        <span class="mark">R</span>
+        <div><strong>Resonate</strong><small>on TiDB Filesystem</small></div>
+      </header>
+      <nav>
+        <small>Cluster</small>
+        <button data-page="Overview">
+          <svg viewBox="0 0 20 20">
+            <path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z" /></svg
+          >Overview
+        </button>
+        <button data-page="Workflows">
+          <svg viewBox="0 0 20 20">
+            <path d="M2 2h6v5H2zM12 13h6v5h-6zM5 7v8h7" /></svg
+          >Workflows
+        </button>
+        <button data-page="Functions">
+          <svg viewBox="0 0 20 20">
+            <path d="M3 8h12M16 3q-6-3-7 5l-1 5q-1 6-6 4" /></svg
+          >Functions
+        </button>
+      </nav>
+      <footer>
+        <span id="connection">Connecting…</span
+        ><a
+          target="_blank"
+          rel="noopener"
+          href="http://127.0.0.1:19093/console/"
+          >Resonate console ↗</a
+        >
+      </footer>
+    </aside>
+    <main>
+      <div class="bar">
+        <span>Resonate <b>/</b> <strong id="page">Overview</strong></span>
+        <div>
+          <button id="refresh">↻ &nbsp; Refresh</button
+          ><button class="primary" id="invoke">＋ Invoke Workflow</button>
+        </div>
+      </div>
+      <article>
+        <p id="error" role="alert" hidden></p>
+        <div id="content"></div>
+      </article>
+    </main>
+    <dialog id="modal">
+      <button class="close" aria-label="Close">×</button>
+      <div id="panel"></div>
+    </dialog>
+  </body>
+</html>
