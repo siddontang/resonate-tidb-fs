@@ -7,6 +7,7 @@ use std::time::Duration;
 
 pub struct Workspace {
     client: Client,
+    root: Url,
     key: String,
     // Drive9 exposes identity on HEAD. In a single-engine workspace,
     // exclude mutations while reading bytes plus their identity, and
@@ -26,9 +27,43 @@ fn version(id: &str, revision: &str) -> Result<Etag, Error> {
     Ok(Etag(format!("{id}:{revision}")))
 }
 
+fn workspace_url(origin: &str) -> Result<Url, Error> {
+    let mut url = Url::parse(origin).map_err(|_| unavailable("invalid filesystem origin"))?;
+    let local = matches!(url.host_str(), Some("127.0.0.1" | "localhost" | "[::1]"));
+    if !(url.scheme() == "https" || (local && url.scheme() == "http"))
+        || url.path() != "/"
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.query().is_some()
+        || url.fragment().is_some()
+    {
+        return Err(unavailable(
+            "use an HTTPS filesystem origin, or HTTP on loopback",
+        ));
+    }
+    url.set_path("/v1/fs/");
+    Ok(url)
+}
+
 impl Workspace {
     pub fn open() -> Result<Self, Error> {
-        let key = std::fs::read_to_string(".state/api-key").map_err(unavailable)?;
+        let (origin, key_path) = match (
+            std::env::var_os("TIDB_FS_URL"),
+            std::env::var_os("TIDB_FS_KEY_FILE"),
+        ) {
+            (None, None) => ("http://127.0.0.1:19091".to_owned(), ".state/api-key".into()),
+            (Some(url), Some(file)) => (
+                url.into_string()
+                    .map_err(|_| unavailable("invalid TIDB_FS_URL"))?,
+                file,
+            ),
+            _ => return Err(unavailable("Set TIDB_FS_URL and TIDB_FS_KEY_FILE together")),
+        };
+        let root = workspace_url(&origin)?;
+        let key = std::fs::read_to_string(key_path).map_err(unavailable)?;
+        if key.trim().is_empty() {
+            return Err(unavailable("empty workspace key file"));
+        }
         let client = Client::builder()
             .no_proxy()
             .redirect(reqwest::redirect::Policy::none())
@@ -37,12 +72,13 @@ impl Workspace {
             .map_err(unavailable)?;
         Ok(Self {
             client,
+            root,
             mutation: tokio::sync::RwLock::new(()),
             key: key.trim().to_owned(),
         })
     }
     fn request(&self, method: Method, key: Option<&str>) -> reqwest::RequestBuilder {
-        let mut url = Url::parse("http://127.0.0.1:19091/v1/fs/").unwrap();
+        let mut url = self.root.clone();
         if let Some(k) = key {
             // Flatten logical keys. Prefixing also keeps "." and ".." ordinary names.
             let name = format!("res-{}", k.replace('~', "~0").replace('/', "~1"));
@@ -185,8 +221,28 @@ impl Store for Workspace {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn filesystem_origin() {
+        assert_eq!(
+            workspace_url("https://fs.example.org/").unwrap().as_str(),
+            "https://fs.example.org/v1/fs/"
+        );
+        assert!(workspace_url("http://127.0.0.1:19091").is_ok());
+        for bad in [
+            "http://example.org",
+            "https://user@fs.example.org",
+            "https://fs.example.org/api",
+            "https://fs.example.org/?x=1",
+        ] {
+            assert!(workspace_url(bad).is_err());
+        }
+    }
     #[tokio::test]
     async fn live_workspace() {
+        assert!(
+            std::env::var_os("TIDB_FS_URL").is_none(),
+            "use only a local test workspace"
+        );
         let fs = Workspace::open().unwrap();
         let k = format!("test/{}/a~1%#?", std::process::id());
         let (a, b) = tokio::join!(

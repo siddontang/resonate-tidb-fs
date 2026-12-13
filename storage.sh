@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 umask 077
+unset TIDB_FS_URL TIDB_FS_KEY_FILE
 cd "$(dirname "$0")"
 export PATH=/opt/homebrew/opt/mysql-client/bin:$PATH
 S=$PWD/.state

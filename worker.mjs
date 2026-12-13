@@ -3,19 +3,11 @@ import {
   Codec,
   Never,
 } from "../resonate/impl/sdk/ts/dist/src/index.js";
-import { readFileSync } from "node:fs";
+import { filesystem } from "./filesystem.mjs";
 const url = "http://127.0.0.1:19093";
-const key = readFileSync(".state/api-key", "utf8").trim();
+export const file = filesystem();
 const codec = new Codec();
 export const worker = new Resonate({ url });
-export async function file(path, options = {}) {
-  return fetch("http://127.0.0.1:19091/v1/fs/" + path, {
-    ...options,
-    headers: { Authorization: "Bearer " + key, ...options.headers },
-    signal: AbortSignal.timeout(8000),
-    redirect: "error",
-  });
-}
 export async function rpc(kind, data = {}) {
   const r = await fetch(url, {
     method: "POST",

@@ -5,6 +5,10 @@ import { once } from "node:events";
 import { resolve } from "node:path";
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
+assert.ok(
+  !("TIDB_FS_URL" in process.env || "TIDB_FS_KEY_FILE" in process.env),
+  "Use recovery.mjs only with local test storage",
+);
 const cwd = resolve(".state/recovery"),
   url = "http://127.0.0.1:19094";
 mkdirSync(cwd + "/.state", { recursive: true, mode: 0o700 });
