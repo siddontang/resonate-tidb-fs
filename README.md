@@ -44,7 +44,7 @@ Open the [dashboard](http://127.0.0.1:19094) and [Resonate console](http://127.0
 
 ### 4. Verify persistence
 
-Select **Renew hosting** and click **View receipt**. Stop the demo with Ctrl+C. In the same terminal, read the receipt straight from TiDB Filesystem while Resonate is stopped.
+Open **Workflows**, find `demo-resolved-1` and click **View receipt**. Stop the demo with Ctrl+C. In the same terminal, read the receipt straight from TiDB Filesystem while Resonate is stopped.
 
 ```sh
 node --input-type=module <<'JS'
